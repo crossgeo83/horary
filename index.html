@@ -85,6 +85,11 @@
     [data-accent="purple"]   { --accent: #6c4f8d; --accent-soft: rgba(108, 79, 141, 0.16); }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
       background: var(--bg);
@@ -142,7 +147,8 @@
     .api-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
     .api-row input, .api-row select {
       flex: 1;
-      min-width: 180px;
+      min-width: 0;
+      width: 100%;
       background: var(--surface-sub);
       color: var(--text);
       border: 1px solid var(--border);
@@ -175,6 +181,7 @@
       padding: 22px;
       margin-bottom: 16px;
       box-shadow: var(--shadow);
+      overflow: hidden;
       transition: background 0.2s, border-color 0.2s;
     }
     .card.el-panel {
@@ -200,9 +207,21 @@
       gap: 12px;
       margin-bottom: 14px;
     }
-    .field label { display: block; font-size: 0.78rem; color: var(--text-sub); margin-bottom: 5px; font-weight: 600; }
+    .field {
+      min-width: 0;
+    }
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
     .field input, .field select, .field textarea {
+      display: block;
       width: 100%;
+      max-width: 100%;
+      min-width: 0;
       background: var(--surface-sub);
       color: var(--text);
       border: 1px solid var(--border);
@@ -212,13 +231,30 @@
       outline: none;
       font-family: inherit;
     }
+    .field input[type="datetime-local"] {
+      -webkit-appearance: none;
+      appearance: none;
+    }
     .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
     .field textarea { resize: vertical; min-height: 70px; }
     .field.full { grid-column: 1 / -1; }
 
-    .row-inline { display: flex; gap: 8px; align-items: center; }
-    .row-inline > * { flex: 1; }
-    .row-inline .btn-fit { flex: 0 0 auto; }
+    .row-inline {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      width: 100%;
+      min-width: 0;
+    }
+    .row-inline > input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+    }
+    .row-inline .btn-fit {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
 
     .submit-btn {
       width: 100%;
@@ -299,16 +335,6 @@
     .info-item .label { font-size: 0.7rem; color: var(--text-sub); }
     .info-item .value { font-size: 0.86rem; font-weight: 800; margin-top: 3px; }
     .info-item .value.colored { color: var(--el-color, var(--accent)); }
-
-    .notice-box {
-      background: var(--el-bg, var(--accent-soft));
-      border-left: 4px solid var(--el-color, var(--accent));
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 0.86rem;
-      margin-top: 10px;
-    }
-    .notice-box strong { display: block; margin-bottom: 3px; color: var(--el-color, var(--text)); }
 
     .voc-box {
       background: rgba(229, 183, 98, 0.14);
@@ -569,7 +595,6 @@
     document.addEventListener("DOMContentLoaded", function () {
       const $ = (id) => document.getElementById(id);
 
-      /* ================= THEME & MODE (48좌 통일) ================= */
       let isDark = true;
       const accents = [
         { id: "blue",     name: "푸른 바다색" },
@@ -592,7 +617,6 @@
       $("accentBtn").addEventListener("click", function () { accentIdx = (accentIdx + 1) % accents.length; applyTheme(); });
       applyTheme();
 
-      /* ================= GEMINI API 설정 ================= */
       const API_STORAGE_KEY = "horary_gemini_api_key";
       const MODEL_STORAGE_KEY = "horary_gemini_model";
 
@@ -649,7 +673,6 @@
         return (data.candidates?.[0]?.content?.parts?.[0]?.text || "응답을 받지 못했습니다.").trim();
       }
 
-      /* ================= 현재 시각 ================= */
       function setNow() {
         const now = new Date();
         const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
@@ -658,7 +681,6 @@
       setNow();
       $("nowBtn").addEventListener("click", setNow);
 
-      /* ================= 12궁 & 원소 데이터 (문자형 \uFE0E 통일) ================= */
       const elClassMap = { "불": "el-fire", "물": "el-water", "바람": "el-air", "흙": "el-earth" };
       const elColorVar = { "불": "var(--el-fire)", "물": "var(--el-water)", "바람": "var(--el-air)", "흙": "var(--el-earth)" };
 
@@ -716,7 +738,6 @@
         return { label: "페레그린", score: 0 };
       }
 
-      /* ================= 천문 계산 엔진 ================= */
       const toJD = (date) => date.getTime() / 86400000 + 2440587.5;
       function solveKepler(M, e) {
         let E = M + e * Math.sin(M) * (1 + e * Math.cos(M));
@@ -883,7 +904,6 @@
         };
       }
 
-      /* ================= SVG 천궁도 (48좌 휠 스타일 통일) ================= */
       function polar(cx, cy, r, deg) {
         const rad = (deg - 90) * Math.PI / 180;
         return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
@@ -956,7 +976,6 @@
         wrap.innerHTML = svg;
       }
 
-      /* ================= 실행 및 렌더링 ================= */
       let lastChart = null;
       let lastQuestion = "";
 
