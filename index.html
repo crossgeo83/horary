@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ko" data-mode="dark" data-theme="navy">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>호라리 판정기 (Horary Astrology)</title>
+<style>
+  /* ================= THEME VARIABLES ================= */
+  :root {
+    --radius: 14px;
+    --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", sans-serif;
+    --transition: 0.22s ease;
+  }
+
+  /* 7 Color Themes - Accent */
+  [data-theme="navy"]    { --accent: #3b82f6; --accent-soft: rgba(59,130,246,0.16); --accent-text: #ffffff; }
+  [data-theme="crimson"] { --accent: #e11d48; --accent-soft: rgba(225,29,72,0.16);  --accent-text: #ffffff; }
+  [data-theme="amber"]   { --accent: #d97706; --accent-soft: rgba(217,119,6,0.16);  --accent-text: #ffffff; }
+  [data-theme="charcoal"]{ --accent: #64748b; --accent-soft: rgba(100,116,139,0.2); --accent-text: #ffffff; }
+  [data-theme="ivory"]   { --accent: #8c7a6b; --accent-soft: rgba(140,122,107,0.18);--accent-text: #ffffff; }
+  [data-theme="emerald"] { --accent: #10b981; --accent-soft: rgba(16,185,129,0.16); --accent-text: #ffffff; }
+  [data-theme="purple"]  { --accent: #8b5cf6; --accent-soft: rgba(139,92,246,0.16); --accent-text: #ffffff; }
+
+  /* Dark / Light Modes */
+  [data-mode="dark"] {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #0b1220;
+    --border: rgba(255,255,255,0.12);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --pos: #34d399;
+    --neg: #fb7185;
+    --warn: #fbbf24;
+    --chart-line: rgba(255,255,255,0.22);
+    --chart-bg: #0b1220;
+  }
+  [data-mode="light"] {
+    --bg: #f4f5f7;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: rgba(15,23,42,0.12);
+    --text: #0f172a;
+    --muted: #475569;
+    --pos: #059669;
+    --neg: #e11d48;
+    --warn: #d97706;
+    --chart-line: rgba(15,23,42,0.22);
+    --chart-bg: #ffffff;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    transition: background var(--transition), color var(--transition);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px 14px 48px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .brand h1 {
+    font-size: 1.28rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .brand p {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn, .select-sm {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+    font-weight: 700;
+    padding: 11px 16px;
+    font-size: 0.94rem;
+    width: 100%;
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  /* Forms */
+  .grid-form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 680px) {
+    .grid-form { grid-template-columns: 1fr 1fr; }
+    .col-span-2 { grid-column: span 2; }
+  }
+  label {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: vertical; min-height: 68px; }
+
+  .row-inline {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .row-inline > * { flex: 1; }
+  .row-inline .btn-fit { flex: 0 0 auto; white-space: nowrap; }
+
+  /* Responsive Main Layout */
+  .result-layout {
+    display: none;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .result-layout.active { display: grid; }
+  @media (min-width: 960px) {
+    .result-layout.active { grid-template-columns: 430px 1fr; align-items: start; }
+  }
+
+  /* SVG Chart */
+  .chart-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .chart-box svg {
+    width: 100%;
+    max-width: 390px;
+    height: auto;
+    display: block;
+  }
+  .chart-meta {
+    width: 100%;
+    margin-top: 10px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    text-align: center;
+  }
+  .meta-pill {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 6px;
+  }
+  .meta-pill .k { font-size: 0.68rem; color: var(--muted); }
+  .meta-pill .v { font-size: 0.84rem; font-weight: 800; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    min-width: 300px;
+  }
+  th, td {
+    padding: 7px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+  th {
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+  .score-pos { color: var(--pos); font-weight: 800; }
+  .score-neg { color: var(--neg); font-weight: 800; }
+  .score-zero { color: var(--muted); font-weight: 700; }
+  .tag-apply { color: var(--pos); font-weight: 700; }
+  .tag-sep   { color: var(--muted); }
+
+  /* AI Output */
+  .ai-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 0.9rem;
+    line-height: 1.68;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .ai-box strong { color: var(--accent); }
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Follow-up */
+  .followup-area {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+  .hint {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .voc-alert {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1px solid var(--warn);
+    color: var(--warn);
+    background: rgba(251,191,36,0.08);
+    display: none;
+  }
+  .voc-alert.show { display: block; }
+  .api-toggle {
+    font-size: 0.76rem;
+    color: var(--muted);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <h1>호라리 판정기 <span style="font-weight:400; font-size:0.85rem; color:var(--muted);">Horary</span></h1>
+      <p>질문 시점 천체 좌표 · 디그니티 점수 · 접근 각도 기반 사건 판정</p>
+    </div>
+    <div class="controls">
+      <select id="themeSelect" class="select-sm" aria-label="테마 색상">
+        <option value="navy">푸른 바다색</option>
+        <option value="crimson">노을 적색</option>
+        <option value="amber">태양 황색</option>
+        <option value="charcoal">차콜 흑색</option>
+        <option value="ivory">아이보리 백색</option>
+        <option value="emerald">깊은 녹색</option>
+        <option value="purple">신비 자색</option>
+      </select>
+      <button id="modeBtn" class="btn" type="button">라이트 모드</button>
+    </div>
+  </header>
+
+  <!-- Input Card -->
+  <section class="card">
+    <div class="card-title">
+      <span>질문 및 시점 설정</span>
+      <span class="api-toggle" id="toggleApiBtn">Gemini API 설정</span>
+    </div>
+
+    <div id="apiPanel" class="hidden" style="margin-bottom:12px; padding:10px; border-radius:10px; background:var(--surface-2); border:1px solid var(--border);">
+      <label for="apiKey">Gemini API Key (브라우저 로컬 저장)</label>
+      <div class="row-inline">
+        <input id="apiKey" type="password" placeholder="AIza... 키 입력" />
+        <button id="saveKeyBtn" class="btn btn-fit" type="button">저장</button>
+      </div>
+      <div class="hint">키는 외부 서버로 전송되지 않고 본인 기기의 localStorage에만 저장됩니다.</div>
+    </div>
+
+    <div class="grid-form">
+      <div class="col-span-2">
+        <label for="question">질문 내용 (구체적인 예/아니오 질문일수록 정확합니다)</label>
+        <textarea id="question" placeholder="예: 이번 달에 지원한 회사로 이직에 성공할까요? / 헤어진 사람에게 이번 주 안에 연락이 올까요?"></textarea>
+      </div>
+
+      <div>
+        <label for="category">질문 분야 (대상 하우스 자동 매칭)</label>
+        <select id="category">
+          <option value="auto">자동 판별 (Gemini가 질문에서 선택)</option>
+          <option value="7">연애 · 결혼 · 계약 · 상대방 (7하우스)</option>
+          <option value="10">직장 · 이직 · 승진 · 명예 (10하우스)</option>
+          <option value="2">돈 · 수입 · 잃어버린 물건 (2하우스)</option>
+          <option value="6">건강 · 반려동물 · 직장 동료 (6하우스)</option>
+          <option value="4">부동산 · 이사 · 집 · 결말 (4하우스)</option>
+          <option value="5">자녀 · 투자 · 창작 · 썸 (5하우스)</option>
+          <option value="3">연락 · 문서 · 단기 이동 · 형제 (3하우스)</option>
+          <option value="9">학업 · 시험 · 해외 · 소송 (9하우스)</option>
+          <option value="11">소망 · 인맥 · 친구 · 수익 (11하우스)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="city">질문 위치 (경위도 기준)</label>
+        <select id="city">
+          <option value="37.5665,126.9780,9">서울 (37.57°N, 126.98°E)</option>
+          <option value="37.1498,127.0772,9">경기 오산/수원 (37.15°N, 127.08°E)</option>
+          <option value="37.4563,126.7052,9">인천 (37.46°N, 126.71°E)</option>
+          <option value="35.1796,129.0756,9">부산 (35.18°N, 129.08°E)</option>
+          <option value="35.8714,128.6014,9">대구 (35.87°N, 128.60°E)</option>
+          <option value="36.3504,127.3845,9">대전 (36.35°N, 127.38°E)</option>
+          <option value="35.1595,126.8526,9">광주 (35.16°N, 126.85°E)</option>
+          <option value="33.4996,126.5312,9">제주 (33.50°N, 126.53°E)</option>
+        </select>
+      </div>
+
+      <div class="col-span-2">
+        <label for="datetime">질문 시점 (KST)</label>
+        <div class="row-inline">
+          <input id="datetime" type="datetime-local" />
+          <button id="nowBtn" class="btn btn-fit" type="button">현재 시각</button>
+        </div>
+      </div>
+
+      <div class="col-span-2">
+        <button id="calcBtn" class="btn btn-primary" type="button">호라리 차트 계산 및 판정 실행</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Result Layout -->
+  <div id="resultLayout" class="result-layout">
+    <!-- Left Column: Chart + Data -->
+    <div>
+      <section class="card">
+        <div class="card-title">
+          <span>천궁도 (Whole Sign 12궁)</span>
+          <span id="chartTimeBadge" class="badge">-</span>
+        </div>
+        <div class="chart-box">
+          <svg id="horarySvg" viewBox="0 0 380 380" role="img" aria-label="호라리 천궁도"></svg>
+          <div class="chart-meta">
+            <div class="meta-pill">
+              <div class="k">ASC (나/1궁)</div>
+              <div class="v" id="ascVal">-</div>
+            </div>
+            <div class="meta-pill">
+              <div class="k">MC (10궁 정점)</div>
+              <div class="v" id="mcVal">-</div>
+            </div>
+            <div class="meta-pill">
+              <div class="k">달 상태</div>
+              <div class="v" id="moonStatusVal">-</div>
+            </div>
+          </div>
+          <div id="vocAlert" class="voc-alert">
+            주의: 달이 보이드 오브 코스(Void of Course) 상태입니다. 별자리 이동 전까지 새로운 주요 각도가 없어 상황이 변하지 않거나 무산될 가능성이 높습니다.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>7행성 좌표 및 디그니티 점수</span>
+          <span class="badge">전통 점수표</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>행성</th>
+                <th>위치</th>
+                <th>하우스</th>
+                <th>품위</th>
+                <th>점수</th>
+              </tr>
+            </thead>
+            <tbody id="planetTbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>주요 각도 (Aspect) 판독</span>
+          <span class="badge">오브 8° 이내</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>행성 A</th>
+                <th>각도</th>
+                <th>행성 B</th>
+                <th>오차</th>
+                <th>흐름</th>
+              </tr>
+            </thead>
+            <tbody id="aspectTbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Gemini Interpretation -->
+    <div>
+      <section class="card">
+        <div class="card-title">
+          <span>전통 호라리 판정 리포트</span>
+          <span class="badge" id="modelBadge">Gemini 판독</span>
+        </div>
+        <div id="aiResult" class="ai-box">차트를 계산하면 이곳에 호라리 판정 결과가 출력됩니다.</div>
+
+        <div class="followup-area">
+          <label for="followupInput">후속 질문 (같은 차트 기준 추가 판독)</label>
+          <div class="row-inline" style="margin-top:4px;">
+            <input id="followupInput" type="text" placeholder="예: 그럼 언제쯤 결과가 나올까요? / 방해하는 요소가 뭔가요?" />
+            <button id="followupBtn" class="btn btn-fit" type="button">질문</button>
+          </div>
+          <div id="followupResult" class="ai-box hidden" style="margin-top:10px;"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   1. UI / Theme / Mode / API Key
+===================================================================== */
+const $ = (id) => document.getElementById(id);
+
+function setNowInput() {
+  const now = new Date();
+  const off = now.getTimezoneOffset();
+  const local = new Date(now.getTime() - off * 60000);
+  $('datetime').value = local.toISOString().slice(0, 16);
+}
+setNowInput();
+
+$('nowBtn').addEventListener('click', setNowInput);
+
+$('themeSelect').addEventListener('change', (e) => {
+  document.documentElement.setAttribute('data-theme', e.target.value);
+  localStorage.setItem('horary_theme', e.target.value);
+});
+$('modeBtn').addEventListener('click', () => {
+  const cur = document.documentElement.getAttribute('data-mode');
+  const next = cur === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-mode', next);
+  $('modeBtn').textContent = next === 'dark' ? '라이트 모드' : '다크 모드';
+  localStorage.setItem('horary_mode', next);
+  if (lastChart) drawChart(lastChart);
+});
+
+$('toggleApiBtn').addEventListener('click', () => {
+  $('apiPanel').classList.toggle('hidden');
+});
+$('saveKeyBtn').addEventListener('click', () => {
+  const k = $('apiKey').value.trim();
+  if (!k) { localStorage.removeItem('horary_gemini_key'); alert('API 키가 삭제되었습니다.'); return; }
+  localStorage.setItem('horary_gemini_key', k);
+  alert('API 키가 저장되었습니다.');
+  $('apiPanel').classList.add('hidden');
+});
+
+// Restore preferences
+(() => {
+  const t = localStorage.getItem('horary_theme');
+  if (t) { document.documentElement.setAttribute('data-theme', t); $('themeSelect').value = t; }
+  const m = localStorage.getItem('horary_mode');
+  if (m) {
+    document.documentElement.setAttribute('data-mode', m);
+    $('modeBtn').textContent = m === 'dark' ? '라이트 모드' : '다크 모드';
+  }
+  const k = localStorage.getItem('horary_gemini_key');
+  if (k) $('apiKey').value = k;
+})();
+
+/* =====================================================================
+   2. Astrology Constants & Essential Dignity Table
+===================================================================== */
+const SIGNS = [
+  { name: '양자리',   sym: '♈', ruler: 'Mars',    exalt: 'Sun',     det: 'Venus',   fall: 'Saturn'  },
+  { name: '황소자리', sym: '♉', ruler: 'Venus',   exalt: 'Moon',    det: 'Mars',    fall: null      },
+  { name: '쌍둥이자리',sym:'♊', ruler: 'Mercury', exalt: null,      det: 'Jupiter', fall: null      },
+  { name: '게자리',   sym: '♋', ruler: 'Moon',    exalt: 'Jupiter', det: 'Saturn',  fall: 'Mars'    },
+  { name: '사자자리', sym: '♌', ruler: 'Sun',     exalt: null,      det: 'Saturn',  fall: null      },
+  { name: '처녀자리', sym: '♍', ruler: 'Mercury', exalt: 'Mercury', det: 'Jupiter', fall: 'Venus'   },
+  { name: '천칭자리', sym: '♎', ruler: 'Venus',   exalt: 'Saturn',  det: 'Mars',    fall: 'Sun'     },
+  { name: '전갈자리', sym: '♏', ruler: 'Mars',    exalt: null,      det: 'Venus',   fall: 'Moon'    },
+  { name: '사수자리', sym: '♐', ruler: 'Jupiter', exalt: null,      det: 'Mercury', fall: null      },
+  { name: '염소자리', sym: '♑', ruler: 'Saturn',  exalt: 'Mars',    det: 'Moon',    fall: 'Jupiter' },
+  { name: '물병자리', sym: '♒', ruler: 'Saturn',  exalt: null,      det: 'Sun',     fall: null      },
+  { name: '물고기자리',sym:'♓', ruler: 'Jupiter', exalt: 'Venus',   det: 'Mercury', fall: 'Mercury' }
+];
+
+const PLANETS = [
+  { key: 'Sun',     ko: '태양', sym: '☉' },
+  { key: 'Moon',    ko: '달',   sym: '☽' },
+  { key: 'Mercury', ko: '수성', sym: '☿' },
+  { key: 'Venus',   ko: '금성', sym: '♀' },
+  { key: 'Mars',    ko: '화성', sym: '♂' },
+  { key: 'Jupiter', ko: '목성', sym: '♃' },
+  { key: 'Saturn',  ko: '토성', sym: '♄' }
+];
+
+const ASPECTS = [
+  { angle: 0,   name: '합 (Conjunction)', sym: '☌', orb: 8, nature: '강력 결합' },
+  { angle: 60,  name: '육분 (Sextile)',   sym: '⚹', orb: 6, nature: '기회/협조' },
+  { angle: 90,  name: '사각 (Square)',    sym: '□', orb: 7, nature: '마찰/장애' },
+  { angle: 120, name: '삼분 (Trine)',     sym: '△', orb: 7, nature: '순조/합의' },
+  { angle: 180, name: '충 (Opposition)',  sym: '☍', orb: 8, nature: '분리/대립' }
+];
+
+const norm360 = (d) => ((d % 360) + 360) % 360;
+const deg2rad = (d) => d * Math.PI / 180;
+const rad2deg = (r) => r * 180 / Math.PI;
+
+function fmtLon(lon) {
+  lon = norm360(lon);
+  const s = Math.floor(lon / 30);
+  const deg = lon % 30;
+  const d = Math.floor(deg);
+  const m = Math.floor((deg - d) * 60);
+  return `${SIGNS[s].sym} ${SIGNS[s].name} ${d}°${String(m).padStart(2,'0')}'`;
+}
+
+function getDignity(planetKey, signIdx) {
+  const s = SIGNS[signIdx];
+  if (s.ruler === planetKey) return { label: '도미사일(본궁)', score: 5 };
+  if (s.exalt === planetKey) return { label: '이그절테이션(고양)', score: 4 };
+  if (s.det === planetKey)   return { label: '디트리먼트(손상)', score: -5 };
+  if (s.fall === planetKey)  return { label: '폴(하락)', score: -4 };
+  return { label: '페레그린(무력)', score: 0 };
+}
+
+/* =====================================================================
+   3. Lightweight Astronomical Engine (Keplerian J2000 for 7 Planets)
+===================================================================== */
+function toJulianDay(date) {
+  return date.getTime() / 86400000 + 2440587.5;
+}
+
+function solveKepler(M, e) {
+  let E = M + e * Math.sin(M) * (1 + e * Math.cos(M));
+  for (let i = 0; i < 6; i++) {
+    const dE = (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+    E -= dE;
+    if (Math.abs(dE) < 1e-7) break;
+  }
+  return E;
+}
+
+// Orbital elements (Paul Schlyter / Meeus simplified)
+const ORB = {
+  Mercury: { N:[48.3313,3.24587e-5], i:[7.0047,5.00e-8], w:[29.1241,1.01444e-5], a:0.387098, e:[0.205635,5.59e-10], M:[168.6562,4.0923344368] },
+  Venus:   { N:[76.6799,2.46590e-5], i:[3.3946,2.75e-8], w:[54.8910,1.38374e-5], a:0.723330, e:[0.006773,-1.302e-9], M:[48.0052,1.6021302244] },
+  Mars:    { N:[49.5574,2.11081e-5], i:[1.8497,-1.78e-8],w:[286.5016,2.92961e-5],a:1.523688, e:[0.093405,2.516e-9], M:[18.6021,0.5240207766] },
+  Jupiter: { N:[100.4542,2.76854e-5],i:[1.3030,-1.557e-7],w:[273.8777,1.64505e-5],a:5.20256,  e:[0.048498,4.469e-9], M:[19.8950,0.0830853001] },
+  Saturn:  { N:[113.6634,2.38980e-5],i:[2.4886,-1.081e-7],w:[339.3939,2.97661e-5],a:9.55475,  e:[0.055546,-9.499e-9],M:[316.9670,0.0334442282] }
+};
+
+function heliocentricXYZ(el, d) {
+  const N = deg2rad(norm360(el.N[0] + el.N[1] * d));
+  const i = deg2rad(el.i[0] + el.i[1] * d);
+  const w = deg2rad(norm360(el.w[0] + el.w[1] * d));
+  const a = el.a;
+  const e = el.e[0] + el.e[1] * d;
+  const M = deg2rad(norm360(el.M[0] + el.M[1] * d));
+  const E = solveKepler(M, e);
+  const xv = a * (Math.cos(E) - e);
+  const yv = a * (Math.sqrt(1 - e * e) * Math.sin(E));
+  const v = Math.atan2(yv, xv);
+  const r = Math.hypot(xv, yv);
+  const x = r * (Math.cos(N) * Math.cos(v + w) - Math.sin(N) * Math.sin(v + w) * Math.cos(i));
+  const y = r * (Math.sin(N) * Math.cos(v + w) + Math.cos(N) * Math.sin(v + w) * Math.cos(i));
+  return { x, y };
+}
+
+function getSunLonAndEarth(d) {
+  const w = 282.9404 + 4.70935e-5 * d;
+  const e = 0.016709 - 1.151e-9 * d;
+  const M = norm360(356.0470 + 0.9856002585 * d);
+  const Mr = deg2rad(M);
+  const E = Mr + e * Math.sin(Mr) * (1 + e * Math.cos(Mr));
+  const xv = Math.cos(E) - e;
+  const yv = Math.sqrt(1 - e * e) * Math.sin(E);
+  const v = rad2deg(Math.atan2(yv, xv));
+  const r = Math.hypot(xv, yv);
+  const lon = norm360(v + w);
+  const xs = r * Math.cos(deg2rad(lon));
+  const ys = r * Math.sin(deg2rad(lon));
+  return { lon, xs, ys };
+}
+
+function getMoonLon(d) {
+  const N = 125.1228 - 0.0529538083 * d;
+  const i = 5.1454;
+  const w = 318.0634 + 0.1643573223 * d;
+  const e = 0.054900;
+  const M = norm360(115.3654 + 13.0649929509 * d);
+  const Mr = deg2rad(M);
+  const E = solveKepler(Mr, e);
+  const xv = Math.cos(E) - e;
+  const yv = Math.sqrt(1 - e * e) * Math.sin(E);
+  const v = Math.atan2(yv, xv);
+  const r = Math.hypot(xv, yv);
+  const Nr = deg2rad(N), wr = deg2rad(w), ir = deg2rad(i);
+  const xh = r * (Math.cos(Nr) * Math.cos(v + wr) - Math.sin(Nr) * Math.sin(v + wr) * Math.cos(ir));
+  const yh = r * (Math.sin(Nr) * Math.cos(v + wr) + Math.cos(Nr) * Math.sin(v + wr) * Math.cos(ir));
+  let lon = norm360(rad2deg(Math.atan2(yh, xh)));
+
+  // Major Moon perturbations
+  const sunM = deg2rad(norm360(356.0470 + 0.9856002585 * d));
+  const sunLon = norm360(282.9404 + 4.70935e-5 * d + rad2deg(sunM));
+  const Lm = norm360(N + w + M);
+  const D = deg2rad(norm360(Lm - sunLon));
+  lon += -1.274 * Math.sin(Mr - 2 * D);
+  lon += +0.658 * Math.sin(2 * D);
+  lon += -0.186 * Math.sin(sunM);
+  lon += -0.059 * Math.sin(2 * Mr - 2 * D);
+  return norm360(lon);
+}
+
+function getAllLongitudes(jd) {
+  const d = jd - 2451543.5; // days since 1999 Dec 31 00:00 UT
+  const sun = getSunLonAndEarth(d);
+  const res = {
+    Sun: sun.lon,
+    Moon: getMoonLon(d)
+  };
+  for (const k of Object.keys(ORB)) {
+    const p = heliocentricXYZ(ORB[k], d);
+    res[k] = norm360(rad2deg(Math.atan2(p.y + sun.ys, p.x + sun.xs)));
+  }
+  return res;
+}
+
+function calcAscMc(jd, latDeg, lonDeg) {
+  const T = (jd - 2451545.0) / 36525.0;
+  const GMST = norm360(280.46061837 + 360.98564736629 * (jd - 2451545.0) + 0.000387933 * T * T);
+  const LST = norm360(GMST + lonDeg);
+  const eps = deg2rad(23.439291 - 0.0130042 * T);
+  const ramc = deg2rad(LST);
+  const phi = deg2rad(latDeg);
+
+  // MC
+  let mc = rad2deg(Math.atan2(Math.sin(ramc), Math.cos(ramc) * Math.cos(eps)));
+  mc = norm360(mc);
+
+  // ASC
+  let asc = rad2deg(Math.atan2(
+    Math.cos(ramc),
+    -(Math.sin(ramc) * Math.cos(eps) + Math.tan(phi) * Math.sin(eps))
+  ));
+  asc = norm360(asc);
+  return { asc, mc };
+}
+
+function angleDiff(a, b) {
+  let diff = Math.abs(norm360(a) - norm360(b));
+  if (diff > 180) diff = 360 - diff;
+  return diff;
+}
+
+function computeHoraryChart(dateObj, lat, lon) {
+  const jd = toJulianDay(dateObj);
+  const lonsNow = getAllLongitudes(jd);
+  const lonsLater = getAllLongitudes(jd + 0.25); // +6h for speed/applying check
+  const { asc, mc } = calcAscMc(jd, lat, lon);
+  const ascSign = Math.floor(asc / 30);
+
+  const planets = PLANETS.map(p => {
+    const L = lonsNow[p.key];
+    let speed = norm360(lonsLater[p.key] - L);
+    if (speed > 180) speed -= 360;
+    const signIdx = Math.floor(L / 30);
+    const house = ((signIdx - ascSign + 12) % 12) + 1;
+    const dig = getDignity(p.key, signIdx);
+    return {
+      key: p.key,
+      ko: p.ko,
+      sym: p.sym,
+      lon: L,
+      signIdx,
+      signName: SIGNS[signIdx].name,
+      degInSign: L % 30,
+      house,
+      retro: speed < 0 && p.key !== 'Sun' && p.key !== 'Moon',
+      speed,
+      dignity: dig.label,
+      score: dig.score
+    };
+  });
+
+  // Aspects
+  const aspects = [];
+  for (let i = 0; i < planets.length; i++) {
+    for (let j = i + 1; j < planets.length; j++) {
+      const A = planets[i], B = planets[j];
+      const dNow = angleDiff(A.lon, B.lon);
+      const dLater = angleDiff(lonsLater[A.key], lonsLater[B.key]);
+      for (const asp of ASPECTS) {
+        const orbNow = Math.abs(dNow - asp.angle);
+        if (orbNow <= asp.orb) {
+          const orbLater = Math.abs(dLater - asp.angle);
+          const applying = orbLater < orbNow;
+          aspects.push({
+            a: A.ko, b: B.ko, aKey: A.key, bKey: B.key,
+            aspName: asp.name, sym: asp.sym, nature: asp.nature,
+            orb: orbNow, applying
+          });
+          break;
+        }
+      }
+    }
+  }
+  aspects.sort((x, y) => x.orb - y.orb);
+
+  // Moon Void of Course check (any applying major aspect before Moon leaves sign?)
+  const moon = planets.find(p => p.key === 'Moon');
+  const degToSignEnd = 30 - moon.degInSign;
+  let moonHasApplyingBeforeExit = false;
+  for (const p of planets) {
+    if (p.key === 'Moon') continue;
+    const dNow = angleDiff(moon.lon, p.lon);
+    const dLater = angleDiff(lonsLater.Moon, lonsLater[p.key]);
+    for (const asp of ASPECTS) {
+      const orbNow = Math.abs(dNow - asp.angle);
+      const orbLater = Math.abs(dLater - asp.angle);
+      if (orbLater < orbNow && orbNow <= degToSignEnd + 0.5) {
+        moonHasApplyingBeforeExit = true;
+        break;
+      }
+    }
+  }
+
+  return {
+    dateStr: dateObj.toLocaleString('ko-KR'),
+    asc, mc, ascSign,
+    ascRuler: SIGNS[ascSign].ruler,
+    planets, aspects,
+    moonVOC: !moonHasApplyingBeforeExit
+  };
+}
+
+/* =====================================================================
+   4. SVG Chart Renderer
+===================================================================== */
+function drawChart(chart) {
+  const svg = $('horarySvg');
+  const isDark = document.documentElement.getAttribute('data-mode') === 'dark';
+  const stroke = isDark ? 'rgba(255,255,255,0.25)' : 'rgba(15,23,42,0.25)';
+  const textCol = isDark ? '#f1f5f9' : '#0f172a';
+  const mutedCol = isDark ? '#94a3b8' : '#475569';
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#3b82f6';
+
+  const cx = 190, cy = 190, rOuter = 175, rMid = 142, rInner = 98;
+  let html = '';
+
+  // Circles
+  html += `<circle cx="${cx}" cy="${cy}" r="${rOuter}" fill="none" stroke="${stroke}" stroke-width="1.5"/>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="${rMid}" fill="none" stroke="${stroke}" stroke-width="1"/>`;
+  html += `<circle cx="${cx}" cy="${cy}" r="${rInner}" fill="none" stroke="${stroke}" stroke-width="1"/>`;
+
+  // 12 Whole Sign Houses (ASC sign placed at left 180° position)
+  for (let h = 0; h < 12; h++) {
+    const signIdx = (chart.ascSign + h) % 12;
+    const angleDeg = 180 - h * 30;
+    const aRad = deg2rad(angleDeg);
+    const x1 = cx + rOuter * Math.cos(aRad);
+    const y1 = cy - rOuter * Math.sin(aRad);
+    const x2 = cx + rInner * Math.cos(aRad);
+    const y2 = cy - rInner * Math.sin(aRad);
+    const isAxis = (h === 0 || h === 3 || h === 6 || h === 9);
+    html += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${isAxis ? accent : stroke}" stroke-width="${isAxis ? 1.8 : 0.9}"/>`;
+
+    // Sign glyph in outer ring
+    const midRad = deg2rad(180 - h * 30 - 15);
+    const sx = cx + ((rOuter + rMid) / 2) * Math.cos(midRad);
+    const sy = cy - ((rOuter + rMid) / 2) * Math.sin(midRad);
+    html += `<text x="${sx}" y="${sy}" fill="${textCol}" font-size="14" text-anchor="middle" dominant-baseline="central">${SIGNS[signIdx].sym}</text>`;
+
+    // House number in inner edge
+    const hx = cx + (rInner + 11) * Math.cos(midRad);
+    const hy = cy - (rInner + 11) * Math.sin(midRad);
+    html += `<text x="${hx}" y="${hy}" fill="${mutedCol}" font-size="9" text-anchor="middle" dominant-baseline="central">${h + 1}</text>`;
+  }
+
+  // Planets placement
+  const pCoords = {};
+  chart.planets.forEach((p, idx) => {
+    const offset = norm360(p.lon - chart.ascSign * 30);
+    const ang = deg2rad(180 - offset);
+    const rP = rMid - 18 - (idx % 2) * 14;
+    const px = cx + rP * Math.cos(ang);
+    const py = cy - rP * Math.sin(ang);
+    pCoords[p.key] = { x: cx + (rInner - 4) * Math.cos(ang), y: cy - (rInner - 4) * Math.sin(ang) };
+    html += `<circle cx="${px}" cy="${py}" r="10" fill="${isDark ? '#1e293b' : '#ffffff'}" stroke="${accent}" stroke-width="1.2"/>`;
+    html += `<text x="${px}" y="${py}" fill="${textCol}" font-size="11" font-weight="700" text-anchor="middle" dominant-baseline="central">${p.sym}</text>`;
+  });
+
+  // Aspect lines inside inner circle
+  chart.aspects.forEach(a => {
+    const p1 = pCoords[a.aKey], p2 = pCoords[a.bKey];
+    if (!p1 || !p2) return;
+    const col = (a.aspName.includes('삼분') || a.aspName.includes('육분')) ? '#10b981'
+              : (a.aspName.includes('사각') || a.aspName.includes('충'))   ? '#f43f5e'
+              : accent;
+    html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${col}" stroke-opacity="0.65" stroke-width="${a.applying ? 1.4 : 0.8}" stroke-dasharray="${a.applying ? '' : '3,3'}"/>`;
+  });
+
+  // Center Label
+  html += `<text x="${cx}" y="${cy - 6}" fill="${mutedCol}" font-size="10" text-anchor="middle">ASC</text>`;
+  html += `<text x="${cx}" y="${cy + 9}" fill="${accent}" font-size="11" font-weight="800" text-anchor="middle">${SIGNS[chart.ascSign].name}</text>`;
+
+  svg.innerHTML = html;
+}
+
+/* =====================================================================
+   5. Render Tables & Call Gemini API
+===================================================================== */
+let lastChart = null;
+let lastQuestion = '';
+
+function renderTables(chart) {
+  $('chartTimeBadge').textContent = chart.dateStr;
+  $('ascVal').textContent = fmtLon(chart.asc);
+  $('mcVal').textContent = fmtLon(chart.mc);
+  $('moonStatusVal').textContent = chart.moonVOC ? '보이드(VOC)' : '정상 진행';
+  $('moonStatusVal').style.color = chart.moonVOC ? 'var(--warn)' : 'var(--pos)';
+  $('vocAlert').classList.toggle('show', chart.moonVOC);
+
+  $('planetTbody').innerHTML = chart.planets.map(p => {
+    const cls = p.score > 0 ? 'score-pos' : p.score < 0 ? 'score-neg' : 'score-zero';
+    const sc = p.score > 0 ? `+${p.score}` : p.score;
+    return `<tr>
+      <td><strong>${p.sym} ${p.ko}</strong>${p.retro ? ' <span style="color:var(--neg);font-size:0.72rem;">R</span>' : ''}</td>
+      <td>${SIGNS[p.signIdx].sym} ${p.signName} ${Math.floor(p.degInSign)}°</td>
+      <td>${p.house}궁</td>
+      <td>${p.dignity}</td>
+      <td class="${cls}">${sc}</td>
+    </tr>`;
+  }).join('');
+
+  $('aspectTbody').innerHTML = chart.aspects.length
+    ? chart.aspects.map(a => `<tr>
+        <td>${a.a}</td>
+        <td>${a.sym} ${a.aspName.split(' ')[0]}</td>
+        <td>${a.b}</td>
+        <td>${a.orb.toFixed(1)}°</td>
+        <td class="${a.applying ? 'tag-apply' : 'tag-sep'}">${a.applying ? '접근(Applying)' : '분리(Separating)'}</td>
+      </tr>`).join('')
+    : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">주요 각도(오브 8° 이내) 없음</td></tr>`;
+}
+
+async function callGemini(promptText) {
+  const apiKey = (localStorage.getItem('horary_gemini_key') || $('apiKey').value || '').trim();
+  if (!apiKey) {
+    $('apiPanel').classList.remove('hidden');
+    throw new Error('Gemini API 키를 상단 [Gemini API 설정]에서 먼저 입력해 주세요.');
+  }
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: promptText }] }],
+      generationConfig: { temperature: 0.35 }
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `API 오류 (${res.status})`);
+  }
+  const data = await res.json();
+  return data.candidates?.[0]?.content?.parts?.[0]?.text || '응답을 불러오지 못했습니다.';
+}
+
+function buildHoraryPrompt(chart, question, categoryVal) {
+  const summaryJson = JSON.stringify({
+    questionTime: chart.dateStr,
+    ASC: fmtLon(chart.asc),
+    ASC_Ruler_Lord1: chart.ascRuler,
+    MC: fmtLon(chart.mc),
+    Moon_VoidOfCourse: chart.moonVOC,
+    planets: chart.planets.map(p => ({
+      planet: p.ko, key: p.key, sign: p.signName, deg: p.degInSign.toFixed(1),
+      house: p.house, retro: p.retro, dignity: p.dignity, score: p.score
+    })),
+    aspects: chart.aspects.map(a => `${a.a} ${a.aspName} ${a.b} (오브 ${a.orb.toFixed(1)}°, ${a.applying ? '접근' : '분리'})`)
+  }, null, 2);
+
+  return `당신은 윌리엄 릴리(William Lilly)의 전통 규칙을 엄격하게 따르는 '호라리(Horary) 점성술 판정관'입니다.
+심리적 위로나 애매한 덕담을 빼고, 제공된 천체 좌표·품위 점수·접근/분리 각도만을 근거로 냉철하고 명확하게 판정하세요.
+
+[질문]
+${question}
+[사용자 지정 분야 하우스]
+${categoryVal === 'auto' ? '질문 내용을 보고 적합한 하우스를 직접 지정할 것' : categoryVal + '하우스'}
+
+[코드가 계산한 정확한 천체 데이터]
+${summaryJson}
+
+[반드시 포함할 출력 형식]
+1. **결론 요약:** 예(성사) / 아니오(무산) / 보류(변수) 중 명확한 판정과 핵심 한 줄 이유
+2. **시그니피케이터 지정:**
+   - 질문자(1궁 주인 행성) + 달(Moon) 상태 및 품위 점수
+   - 질문 대상(해당 하우스 및 주인 행성) 상태 및 품위 점수
+3. **핵심 각도 판독 (Applying / Separating):**
+   - 두 행성이 접근 중인지, 이미 지나간 분리 각도인지
+   - 보이드 오브 코스(Moon VOC)나 역행(Retrograde) 등 감점·방해 요소
+4. **시기 및 실전 조언:**
+   - 오브(도수 차이)와 하우스 성질(앵글/석시던트/케이던트)에 기반한 예상 타이밍 및 현실적 행동 지침`;
+}
+
+$('calcBtn').addEventListener('click', async () => {
+  const q = $('question').value.trim();
+  if (!q) { alert('질문을 먼저 입력해 주세요.'); $('question').focus(); return; }
+
+  const dtVal = $('datetime').value;
+  const dateObj = dtVal ? new Date(dtVal) : new Date();
+  const [lat, lon] = $('city').value.split(',').map(Number);
+
+  lastChart = computeHoraryChart(dateObj, lat, lon);
+  lastQuestion = q;
+
+  $('resultLayout').classList.add('active');
+  drawChart(lastChart);
+  renderTables(lastChart);
+  $('followupResult').classList.add('hidden');
+  $('followupResult').textContent = '';
+
+  const btn = $('calcBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Gemini 전통 호라리 판독 중...';
+  $('aiResult').textContent = '천체 좌표와 디그니티 점수를 바탕으로 호라리 규칙을 검증하고 있습니다...';
+
+  try {
+    const prompt = buildHoraryPrompt(lastChart, q, $('category').value);
+    const ans = await callGemini(prompt);
+    $('aiResult').textContent = ans;
+  } catch (e) {
+    $('aiResult').textContent = `판독 오류: ${e.message}`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '호라리 차트 계산 및 판정 실행';
+  }
+});
+
+$('followupBtn').addEventListener('click', async () => {
+  const fq = $('followupInput').value.trim();
+  if (!fq || !lastChart) return;
+  const out = $('followupResult');
+  out.classList.remove('hidden');
+  out.textContent = '추가 판독 중...';
+  $('followupBtn').disabled = true;
+
+  try {
+    const prompt = `당신은 전통 호라리 점성술 판정관입니다. 아래 동일한 차트와 이전 질문을 기준으로 사용자의 후속 질문에 간결하고 논리적으로 답하세요.
+
+[원래 질문] ${lastQuestion}
+[후속 질문] ${fq}
+[차트 핵심] ASC: ${fmtLon(lastChart.asc)}, MC: ${fmtLon(lastChart.mc)}, 달 보이드 여부: ${lastChart.moonVOC}
+[행성] ${lastChart.planets.map(p => `${p.ko}(${p.signName} ${p.degInSign.toFixed(1)}°, ${p.house}궁, 점수 ${p.score}${p.retro ? ', 역행' : ''})`).join(' / ')}
+[각도] ${lastChart.aspects.map(a => `${a.a}-${a.b} ${a.aspName}(${a.orb.toFixed(1)}°, ${a.applying ? '접근' : '분리'})`).join(' / ')}`;
+    const ans = await callGemini(prompt);
+    out.textContent = ans;
+    $('followupInput').value = '';
+  } catch (e) {
+    out.textContent = `오류: ${e.message}`;
+  } finally {
+    $('followupBtn').disabled = false;
+  }
+});
+</script>
+</body>
+</html>
