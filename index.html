@@ -226,18 +226,44 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.94rem;
+      padding: 10px 10px;
+      font-size: 0.92rem;
       outline: none;
       font-family: inherit;
-    }
-    .field input[type="datetime-local"] {
-      -webkit-appearance: none;
-      appearance: none;
     }
     .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--accent); }
     .field textarea { resize: vertical; min-height: 70px; }
     .field.full { grid-column: 1 / -1; }
+
+    /* 48별자리 스타일 드롭다운 시점 그리드 */
+    .dt-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .dt-label-row label { margin-bottom: 0; }
+    .btn-xs {
+      background: var(--surface-sub);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ymd-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .hm-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
 
     .row-inline {
       display: flex;
@@ -268,11 +294,6 @@
       cursor: pointer;
     }
     .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .submit-btn.ai-btn {
-      background: var(--el-color, var(--accent));
-      color: #ffffff;
-      margin-top: 10px;
-    }
 
     .hidden { display: none; }
 
@@ -391,6 +412,8 @@
     @media (min-width: 768px) {
       body { padding: 28px 24px 80px; }
       .container { max-width: 960px; }
+      .dt-inline-wrap { display: grid; grid-template-columns: 1.45fr 1fr; gap: 8px; }
+      .ymd-grid { margin-bottom: 0; }
       .hero-layout { grid-template-columns: 320px 1fr; gap: 24px; }
       .hero-info-center { text-align: left; }
       .tables-grid { grid-template-columns: 1fr 1fr; }
@@ -477,10 +500,20 @@
             </select>
           </div>
           <div class="field full">
-            <label for="datetime">질문 시점 (KST)</label>
-            <div class="row-inline">
-              <input id="datetime" type="datetime-local" />
-              <button id="nowBtn" class="btn-sm sub btn-fit" type="button">현재 시각</button>
+            <div class="dt-label-row">
+              <label>질문 시점 (KST)</label>
+              <button id="nowBtn" class="btn-xs" type="button">현재 시각 맞추기</button>
+            </div>
+            <div class="dt-inline-wrap">
+              <div class="ymd-grid">
+                <select id="qYear" aria-label="년도"></select>
+                <select id="qMonth" aria-label="월"></select>
+                <select id="qDay" aria-label="일"></select>
+              </div>
+              <div class="hm-grid">
+                <select id="qHour" aria-label="시"></select>
+                <select id="qMinute" aria-label="분"></select>
+              </div>
             </div>
           </div>
         </div>
@@ -490,7 +523,6 @@
 
     <!-- 결과 영역 -->
     <div id="resultArea" class="hidden">
-      <!-- 1단계: 원형 천궁도 -->
       <section class="card el-panel" id="heroCard">
         <div class="card-title">
           <span>1단계 · 360° 천궁도 (Whole Sign 12궁)</span>
@@ -540,7 +572,6 @@
         </div>
       </section>
 
-      <!-- 2단계: 좌표 / 품위 / 각도 표 -->
       <section class="card el-panel" id="dataCard">
         <div class="card-title">2단계 · 7행성 디그니티 점수표 & 주요 각도</div>
         <div class="tables-grid">
@@ -575,7 +606,6 @@
         </div>
       </section>
 
-      <!-- 3단계: Gemini AI 판정 & 후속 질문 -->
       <section class="card el-panel" id="aiCard">
         <div class="card-title">3단계 · 전통 호라리 판정 리포트 & 추가 질문</div>
         <div id="aiOutput" class="ai-output">차트를 계산하면 이곳에 호라리 판정 결과가 출력됩니다.</div>
@@ -673,10 +703,40 @@
         return (data.candidates?.[0]?.content?.parts?.[0]?.text || "응답을 받지 못했습니다.").trim();
       }
 
+      /* 48별자리 스타일 년/월/일/시/분 드롭다운 초기화 */
+      function fillSelectOptions(sel, start, end, suffix, padZero) {
+        sel.innerHTML = "";
+        for (let i = start; i <= end; i++) {
+          const label = (padZero ? String(i).padStart(2, "0") : String(i)) + suffix;
+          sel.appendChild(new Option(label, i));
+        }
+      }
+
+      function updateDayOptions(keepDay) {
+        const y = Number($("qYear").value);
+        const m = Number($("qMonth").value);
+        const maxD = new Date(y, m, 0).getDate();
+        const prev = keepDay || Number($("qDay").value) || 1;
+        fillSelectOptions($("qDay"), 1, maxD, "일", false);
+        $("qDay").value = Math.min(prev, maxD);
+      }
+
+      const curYear = new Date().getFullYear();
+      fillSelectOptions($("qYear"), curYear - 5, curYear + 5, "년", false);
+      fillSelectOptions($("qMonth"), 1, 12, "월", false);
+      fillSelectOptions($("qHour"), 0, 23, "시", true);
+      fillSelectOptions($("qMinute"), 0, 59, "분", true);
+
+      $("qYear").addEventListener("change", () => updateDayOptions());
+      $("qMonth").addEventListener("change", () => updateDayOptions());
+
       function setNow() {
         const now = new Date();
-        const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
-        $("datetime").value = local.toISOString().slice(0, 16);
+        $("qYear").value = now.getFullYear();
+        $("qMonth").value = now.getMonth() + 1;
+        updateDayOptions(now.getDate());
+        $("qHour").value = now.getHours();
+        $("qMinute").value = now.getMinutes();
       }
       setNow();
       $("nowBtn").addEventListener("click", setNow);
@@ -1032,8 +1092,12 @@
         const q = $("question").value.trim();
         if (!q) { alert("질문을 먼저 입력해 주세요."); $("question").focus(); return; }
 
-        const dtVal = $("datetime").value;
-        const dateObj = dtVal ? new Date(dtVal) : new Date();
+        const y = Number($("qYear").value);
+        const m = Number($("qMonth").value);
+        const d = Number($("qDay").value);
+        const h = Number($("qHour").value);
+        const min = Number($("qMinute").value);
+        const dateObj = new Date(y, m - 1, d, h, min, 0);
         const [lat, lon] = $("city").value.split(",").map(Number);
 
         lastChart = computeChart(dateObj, lat, lon);
